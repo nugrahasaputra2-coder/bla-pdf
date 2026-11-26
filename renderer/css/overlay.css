@@ -1,0 +1,57 @@
+/* Lapisan objek (viewer/overlay.js): SVG objek, bingkai seleksi & pegangan, penyunting teks di tempat, catatan. */
+
+.bla-ov { position: absolute; left: 0; top: 0; overflow: visible; }
+.bla-ov-html { position: absolute; inset: 0; }
+
+/* ---------- objek ---------- */
+.bla-obj text { white-space: pre; font-kerning: none; font-synthesis: none; text-rendering: geometricPrecision; user-select: none; }
+.bla-obj.is-editing { visibility: hidden; }
+.bla-obj-missing { fill: rgba(127, 127, 127, 0.15); stroke: var(--border-strong); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.bla-viewer-scroll[data-tool="select"] .bla-obj { cursor: move; }
+.bla-viewer-scroll[data-tool="select"] .bla-obj[data-type="markup"],
+.bla-viewer-scroll[data-tool="select"] .bla-obj[data-type="note"],
+.bla-viewer-scroll[data-tool="select"] .bla-obj[data-locked] { cursor: pointer; }
+.bla-ov-ghost, .bla-ov-ghost * { pointer-events: none !important; }
+
+/* ---------- seleksi ---------- */
+.bla-ov-sel { pointer-events: none; }
+.bla-sel-box { fill: none; stroke: var(--accent); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+.bla-sel-item.is-locked .bla-sel-box { stroke: var(--text-subtle); stroke-dasharray: 4 3; }
+.bla-sel-arm { stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bla-handle {
+  fill: #fff; stroke: var(--accent); stroke-width: 1.25px; vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+.bla-objects .bla-handle { pointer-events: all; }
+.bla-handle-rotate { cursor: grab; fill: var(--accent); stroke: #fff; }
+.bla-marquee { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 1px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.bla-viewer-scroll:not([data-tool="select"]) .bla-handle { display: none; }
+
+/* selama objek ditekan/diseret: tidak ada seleksi teks */
+.bla-viewer-scroll.is-object-drag, .bla-viewer-scroll.is-object-drag * { user-select: none !important; }
+
+/* ---------- penyunting teks di tempat ---------- */
+.bla-objects .bla-text-editor {
+  position: absolute; display: block; box-sizing: content-box; margin: 0; border: 0; border-radius: 0;
+  pointer-events: auto; resize: none; overflow: hidden; field-sizing: content;
+  outline: 1px dashed var(--accent); outline-offset: 2px;
+  font-kerning: none; letter-spacing: 0; word-spacing: 0; text-rendering: geometricPrecision;
+  overflow-wrap: anywhere; tab-size: 4; caret-color: var(--accent);
+  user-select: text; cursor: text; box-shadow: none; appearance: none;
+}
+.bla-objects .bla-text-editor:focus { outline: 1px dashed var(--accent); box-shadow: none; }
+
+/* ---------- catatan tempel ---------- */
+.bla-note-bubble, .bla-note-editor {
+  position: fixed; z-index: var(--z-dropdown, 900); width: 240px; max-width: calc(100vw - 16px);
+  background: #fff8d6; color: #3b3320; border: 1px solid #e3d48a; border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-3); font-size: var(--text-sm, 13px);
+}
+.bla-note-bubble { padding: 8px 10px; pointer-events: none; }
+.bla-note-bubble .bla-note-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: hidden; }
+.bla-note-bubble.is-empty { color: #7a704e; font-style: italic; }
+.bla-note-editor { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.bla-note-head { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.bla-note-area { width: 100%; min-height: 96px; background: #fffdf0; color: #2c2613; border-color: #e3d48a; resize: vertical; }
+.bla-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bla-note-foot .subtle { color: #7a704e; font-size: var(--text-xs, 12px); }

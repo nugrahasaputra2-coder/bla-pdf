@@ -1,0 +1,45 @@
+{
+    "name":  "BLA PDF",
+    "short_name":  "BLA PDF",
+    "description":  "View, annotate, sign, organize and protect PDF documents.",
+    "id":  "./",
+    "start_url":  "./renderer/index.html",
+    "scope":  "./",
+    "display":  "standalone",
+    "display_override":  [
+                             "window-controls-overlay",
+                             "standalone"
+                         ],
+    "background_color":  "#ffffff",
+    "theme_color":  "#1f2937",
+    "icons":  [
+                  {
+                      "purpose":  "any",
+                      "type":  "image/png",
+                      "sizes":  "192x192",
+                      "src":  "web/icon-192.png"
+                  },
+                  {
+                      "purpose":  "any",
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "web/icon-512.png"
+                  },
+                  {
+                      "purpose":  "any",
+                      "type":  "image/svg+xml",
+                      "sizes":  "any",
+                      "src":  "assets/logo.svg"
+                  }
+              ],
+    "file_handlers":  [
+                          {
+                              "accept":  {
+                                             "application/pdf":  [
+                                                                     ".pdf"
+                                                                 ]
+                                         },
+                              "action":  "./renderer/index.html"
+                          }
+                      ]
+}

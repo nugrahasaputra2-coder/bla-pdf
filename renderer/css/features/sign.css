@@ -1,0 +1,228 @@
+/* Fitur tanda tangan & isi formulir (features/sign). Awali semua kelas dengan .sign- */
+
+/* ---------- dialog Buat Tanda Tangan ---------- */
+.dlg-sign-create .dlg-body { padding-top: var(--space-2); }
+.sign-create { display: flex; flex-direction: column; gap: var(--space-3); }
+.sign-create-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.sign-kind-row { display: flex; align-items: center; gap: var(--space-2); }
+.sign-tabs { padding: 0; }
+.sign-tools-label { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
+.sign-pane { display: flex; flex-direction: column; gap: var(--space-2); }
+.sign-pane[hidden] { display: none; }
+.sign-pane-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.sign-pane-tools .grow { flex: 1 1 auto; }
+.sign-inks { display: inline-flex; align-items: center; gap: 8px; }
+.sign-inks .swatch.is-active,
+.sign-fill-colors .swatch.is-active { box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px var(--accent); }
+.sign-size { width: 110px; }
+.sign-create-error { margin: 0; }
+
+/* bidang gambar — selalu putih: tanda tangan digores di atas "kertas" */
+.sign-pad-wrap {
+  position: relative; height: 230px;
+  background: #fff; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.sign-pad { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; outline: none; }
+.sign-pad:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ring); }
+.sign-pad-baseline {
+  position: absolute; left: 8%; right: 8%; bottom: 26%;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.22); pointer-events: none;
+}
+.sign-pad-hint {
+  position: absolute; left: 0; right: 0; bottom: calc(26% - 22px);
+  text-align: center; font-size: var(--text-sm); color: rgba(0, 0, 0, 0.42); pointer-events: none;
+}
+.sign-pad-hint[hidden] { display: none; }
+
+/* tab Ketik */
+.sign-type-row { display: flex; align-items: center; gap: var(--space-3); }
+.sign-type-input { flex: 1 1 auto; min-width: 0; }
+.sign-styles {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
+  max-height: 260px; overflow-y: auto; padding: 2px;
+}
+.sign-style {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background: #fff; color: #111; text-align: left;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.sign-style:hover { border-color: var(--accent); }
+.sign-style:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+.sign-style.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sign-style-sample {
+  display: block; width: 100%; font-size: 30px; line-height: 1.25; min-height: 40px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sign-style-sample.is-placeholder { color: rgba(0, 0, 0, 0.35); }
+.sign-style-name { font-size: var(--text-xs); color: #6b6b6b; }
+
+/* tab Unggah */
+.sign-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 230px; padding: var(--space-5);
+  border: 2px dashed var(--border); border-radius: var(--radius-md);
+  color: var(--text-muted); text-align: center;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.sign-drop[hidden] { display: none; }
+.sign-drop.is-dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.sign-drop-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-sunken); }
+.sign-drop-icon .icon { width: 22px; height: 22px; }
+.sign-upload-work { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.sign-upload-work[hidden] { display: none; }
+.sign-checker {
+  position: relative; display: grid; place-items: center; min-height: 200px; padding: var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  /* papan catur: memperlihatkan bagian yang transparan */
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e9e9e9 25%, transparent 25%), linear-gradient(-45deg, #e9e9e9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9e9e9 75%), linear-gradient(-45deg, transparent 75%, #e9e9e9 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.sign-upload-preview { max-width: 100%; max-height: 220px; display: block; }
+.sign-upload-empty { position: absolute; inset: auto var(--space-3) var(--space-3); text-align: center; font-size: var(--text-sm); color: #6b6b6b; }
+.sign-upload-empty[hidden] { display: none; }
+.sign-upload-controls { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.sign-threshold-field[hidden] { display: none; }
+.sign-threshold { flex: 1 1 auto; }
+.sign-upload-foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.sign-upload-info { margin: 0; overflow-wrap: anywhere; }
+
+/* nama + simpan */
+.sign-create-save {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3); border-top: 1px solid var(--border);
+}
+.sign-name-field { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 260px; min-width: 0; }
+.sign-name-input { flex: 1 1 auto; min-width: 0; }
+.sign-save-note { font-size: var(--text-sm); }
+.sign-legal { font-size: var(--text-sm); }
+
+/* ---------- dialog Kelola Tanda Tangan ---------- */
+.sign-manage { display: flex; flex-direction: column; gap: var(--space-4); max-height: 62vh; overflow-y: auto; padding-right: 2px; }
+.sign-manage-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.sign-manage-head { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
+.sign-manage-head h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text); }
+.sign-manage-head .grow { flex: 1 1 auto; }
+.sign-manage-empty {
+  padding: var(--space-4); text-align: center; font-size: var(--text-sm); color: var(--text-muted);
+  border: 1px dashed var(--border); border-radius: var(--radius-md);
+}
+.sign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+.sign-card {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.sign-card:hover { border-color: var(--accent); box-shadow: var(--shadow-2); }
+.sign-card-thumb {
+  display: grid; place-items: center; height: 92px; padding: var(--space-2);
+  background: #fff; border-bottom: 1px solid var(--border);
+}
+.sign-card-thumb img { max-width: 100%; max-height: 76px; width: auto; height: auto; display: block; }
+.sign-card-info { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3) 0; min-width: 0; }
+.sign-card-name { font-weight: var(--weight-medium); }
+.sign-card-meta { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); }
+.sign-card-actions { display: flex; align-items: center; gap: 2px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
+.sign-card-actions .btn.is-active { color: var(--warning, #c98a00); }
+.sign-card-actions [data-action="delete"]:hover { color: var(--danger); background: var(--danger-soft); }
+.sign-card-use { margin-left: auto; }
+
+/* ---------- bilah Isi & Tanda Tangani ---------- */
+.sign-fill-bar { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 auto; min-width: 0; }
+.sign-fill-title { font-weight: var(--weight-semibold); color: var(--text); white-space: nowrap; }
+.sign-fill-tools { display: flex; align-items: center; gap: 2px; }
+.sign-fill-tool.is-active { background: var(--accent-soft); color: var(--accent-text); }
+.sign-fill-tool.has-label { width: auto; padding: 0 8px; gap: 4px; font-size: var(--text-sm); }
+.sign-fill-tool.sign-solid-dot .icon,
+.sign-fill-tool.sign-solid-box .icon { fill: currentColor; }
+.sign-size-group { display: inline-flex; align-items: center; gap: 2px; }
+.sign-size-btn { min-width: 30px; padding: 0 6px; font-weight: var(--weight-semibold); }
+.sign-size-value { min-width: 44px; text-align: center; font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sign-fill-colors { display: inline-flex; align-items: center; gap: 8px; padding: 0 4px; }
+.sign-fill-colors .swatch { width: 18px; height: 18px; }
+/* dark inks on a dark surface: keep the swatch visible */
+[data-theme="dark"] .sign-inks .swatch:not(.is-active),
+[data-theme="dark"] .sign-fill-colors .swatch:not(.is-active) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.38); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .sign-inks .swatch:not(.is-active),
+  :root:not([data-theme]) .sign-fill-colors .swatch:not(.is-active) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.38); }
+}
+.sign-date-group { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sign-date-group[hidden] { display: none; }
+.sign-date-format { max-width: 190px; }
+.sign-fill-sign { gap: 6px; }
+.sign-caret { width: 12px; height: 12px; color: var(--text-subtle); }
+.sign-fill-hint {
+  flex: 1 1 auto; min-width: 0; color: var(--text-muted); font-size: var(--text-sm);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sign-fill-close { flex: none; margin-left: auto; }
+
+/* ---------- kolom formulir di halaman ---------- */
+.sign-form-highlight .annotationLayer {
+  --annotation-unfocused-field-background: url("data:image/svg+xml;charset=UTF-8,<svg width='1px' height='1px' xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' style='fill:rgba(255, 196, 0, 0.30);'/></svg>");
+  --input-unfocused-border-color: rgba(196, 140, 0, 0.75);
+}
+.sign-form-highlight .annotationLayer .buttonWidgetAnnotation.pushButton > a,
+.sign-form-highlight .annotationLayer .signatureWidgetAnnotation {
+  outline: 2px dashed rgba(196, 140, 0, 0.8); outline-offset: -1px;
+}
+.sign-field-flash { animation: sign-flash 1.3s var(--ease) 1; }
+@keyframes sign-flash {
+  0%, 60% { box-shadow: 0 0 0 3px var(--accent), 0 0 14px 4px rgba(20, 115, 230, 0.45); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---------- panel Formulir ---------- */
+.sign-forms { display: flex; flex-direction: column; min-height: 100%; }
+.sign-forms-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3); background: var(--bg-surface); border-bottom: 1px solid var(--border);
+}
+.sign-forms-top { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; }
+.sign-forms-count { flex: 1 1 auto; min-width: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.sign-forms-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.sign-forms-actions .btn { padding-inline: 8px; min-width: 0; }
+.sign-forms, .sign-forms-head { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sign-forms-actions .grow { flex: 1 1 auto; }
+.sign-forms-signed { margin: var(--space-2) var(--space-3) 0; font-size: var(--text-sm); }
+.sign-forms-list { display: flex; flex-direction: column; padding: var(--space-1) var(--space-2) var(--space-3); }
+.sign-forms-loading { padding: var(--space-6) var(--space-4); text-align: center; }
+.sign-forms-empty { flex: 1 1 auto; padding: var(--space-8) var(--space-4); }
+.sign-forms-openfill { margin-top: var(--space-2); }
+.sign-field {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%;
+  padding: 7px var(--space-2); border-radius: var(--radius-md); text-align: left; color: var(--text);
+}
+.sign-field:hover { background: var(--bg-hover); }
+.sign-field:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent-ring); }
+.sign-field.is-current { background: var(--bg-selected); }
+.sign-field-icon {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: var(--radius-sm); background: var(--bg-sunken); color: var(--text-muted);
+}
+.sign-field-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sign-field-name { font-size: var(--text-md); font-weight: var(--weight-medium); }
+.sign-field-value { font-size: var(--text-sm); color: var(--text); }
+.sign-field-value.is-empty { color: var(--text-subtle); font-style: italic; }
+.sign-field-meta { font-size: var(--text-xs); color: var(--text-subtle); }
+.sign-field-state { flex: none; color: var(--success, #2e8b57); opacity: 0; }
+.sign-field.is-filled .sign-field-state { opacity: 1; }
+.sign-field.is-filled .sign-field-icon { background: var(--accent-soft); color: var(--accent-text); }
+
+/* ---------- jendela pesan ---------- */
+.dlg-sign-noform .dlg-message-icon,
+.dlg-sign-digital .dlg-message-icon { flex: none; }
+
+@media (max-width: 720px) {
+  .sign-upload-work { grid-template-columns: minmax(0, 1fr); }
+  .sign-styles { grid-template-columns: minmax(0, 1fr); }
+}

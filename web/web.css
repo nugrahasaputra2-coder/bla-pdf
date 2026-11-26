@@ -1,0 +1,84 @@
+/* Web build only (iPad / iPhone / Mac browsers). Injected after the app stylesheets by scripts/build-web.ps1. */
+
+/* ---------- in-page menu bar (the desktop app uses the native Windows menu) ---------- */
+.web-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 4px;
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+}
+.web-menubar-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: default;
+  white-space: nowrap;
+}
+.web-menubar-item:hover,
+.web-menubar-item.is-open {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+/* ---------- Apple fonts instead of Segoe UI ---------- */
+html.is-apple body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+}
+
+/* ---------- touch: bigger hit targets on iPad / iPhone ---------- */
+@media (pointer: coarse) {
+  .web-menubar-item { padding: 8px 10px; font-size: 14px; }
+  html.is-web .toolbar button,
+  html.is-web .propbar button { min-height: 36px; min-width: 36px; }
+}
+
+/* iPhone: the menu bar scrolls sideways instead of squeezing the tabs */
+@media (max-width: 700px) {
+  .web-menubar { overflow-x: auto; max-width: 100%; }
+}
+
+/* safe areas (notch / home indicator) when installed to the Home Screen */
+html.is-web body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- printing (bla.print renders the pages into #bla-print-root) ---------- */
+#bla-print-root { display: none; }
+
+@media print {
+  @page { margin: 0; }
+  html.bla-printing,
+  html.bla-printing body {
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html.bla-printing body > *:not(#bla-print-root) { display: none !important; }
+  html.bla-printing #bla-print-root { display: block !important; }
+  #bla-print-root .bla-sheet {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    break-after: page;
+    page-break-after: always;
+    overflow: hidden;
+  }
+  #bla-print-root .bla-sheet:last-child { break-after: auto; page-break-after: auto; }
+  #bla-print-root .bla-sheet img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}

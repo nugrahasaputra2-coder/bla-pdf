@@ -1,0 +1,184 @@
+/* Fitur anotasi & edit (features/annotate). Awali semua kelas dengan .annot- */
+
+/* ---------- bilah properti ---------- */
+.annot-bar { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 auto; min-width: 0; }
+.annot-bar > .propbar-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.annot-bar-head { flex: none; color: var(--text-muted); }
+.annot-bar-head .annot-bar-title { color: var(--text); font-weight: var(--weight-semibold); white-space: nowrap; }
+.annot-bar-style { flex: 0 1 auto; flex-wrap: nowrap; }
+.annot-bar-style:not(.hidden)::before,
+.annot-bar-tail:not(:empty)::before {
+  content: ""; width: 1px; height: 18px; background: var(--border); margin-right: 4px; flex: none;
+}
+.annot-bar-tail { flex: 1 1 auto; justify-content: flex-start; }
+.annot-spacer { flex: 1 1 auto; }
+.annot-hint {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  color: var(--text-muted); font-size: var(--text-sm);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.annot-hint > span { overflow: hidden; text-overflow: ellipsis; }
+.annot-warn { color: var(--warning); }
+.annot-warn .icon { flex: none; }
+.annot-done { flex: none; }
+.annot-danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+.annot-toggle-label { gap: 6px; padding: 0 8px; white-space: nowrap; }
+.annot-toggle-label.is-active { background: var(--accent-soft); color: var(--accent-text); }
+.btn.btn-icon.is-active { background: var(--accent-soft); color: var(--accent-text); }
+
+/* tombol warna */
+.annot-color { gap: 5px; padding: 0 6px; }
+.annot-chip {
+  display: inline-block; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  background: var(--chip, transparent);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+:root[data-theme="dark"] .annot-chip { border-color: rgba(255, 255, 255, 0.28); }
+.annot-chip.is-none {
+  background: linear-gradient(135deg, transparent 45%, var(--danger) 45%, var(--danger) 55%, transparent 55%), var(--bg-raised);
+}
+.annot-caret { color: var(--text-subtle); width: 12px; height: 12px; }
+
+/* slider + nilai */
+.annot-range { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.annot-range .range { width: 84px; flex: none; }
+.annot-range-value {
+  min-width: 34px; font-size: var(--text-sm); color: var(--text-muted);
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+.annot-number { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.annot-select { max-width: 120px; }
+.annot-seg > button { padding: 0 7px; }
+
+/* pemilih font */
+.annot-font { width: 150px; justify-content: space-between; gap: 6px; padding: 0 8px; }
+.annot-font-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); }
+
+/* ---------- popover ---------- */
+.annot-popover {
+  position: fixed; z-index: var(--z-dropdown);
+  background: var(--bg-raised); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  padding: var(--space-3);
+  animation: annot-pop var(--dur) var(--ease);
+}
+@keyframes annot-pop { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.annot-color-pop { display: flex; flex-direction: column; gap: var(--space-3); width: 212px; }
+.annot-swatches { display: grid; grid-template-columns: repeat(7, 22px); gap: 8px; justify-content: space-between; }
+.annot-none { justify-content: flex-start; gap: 8px; }
+.annot-none.is-active { background: var(--accent-soft); color: var(--accent-text); }
+.annot-custom {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: var(--text-sm); color: var(--text-muted);
+  padding-top: var(--space-2); border-top: 1px solid var(--border);
+}
+.annot-font-pop { display: flex; flex-direction: column; gap: var(--space-2); width: 260px; }
+.annot-font-list { max-height: 300px; overflow-y: auto; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-1); }
+.annot-font-row {
+  display: flex; align-items: center; width: 100%; height: 30px; padding: 0 var(--space-2);
+  border-radius: var(--radius-sm); text-align: left; font-size: var(--text-lg); color: var(--text);
+  white-space: nowrap; overflow: hidden;
+}
+.annot-font-row > span { overflow: hidden; text-overflow: ellipsis; }
+.annot-font-row:hover, .annot-font-row.is-focused { background: var(--bg-hover); }
+.annot-font-row.is-active { background: var(--accent-soft); color: var(--accent-text); }
+.annot-font-empty { padding: var(--space-3) var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
+
+/* ---------- pratinjau di halaman ---------- */
+.annot-preview { pointer-events: none; opacity: 0.75; }
+.annot-preview .annot-line-hover,
+.annot-line-hover {
+  fill: rgba(20, 115, 230, 0.08);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.annot-erasing { opacity: 0.25; transition: opacity var(--dur-fast) var(--ease); }
+.annot-line-cover { position: absolute; pointer-events: none; }
+
+/* ---------- galeri stempel ---------- */
+.annot-stamp-dialog { display: flex; flex-direction: column; gap: var(--space-3); }
+.annot-stamp-opts {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-5);
+  padding: var(--space-3); background: var(--bg-inset); border-radius: var(--radius-md);
+}
+.annot-stamp-author { width: 180px; }
+.annot-stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.annot-stamp {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: var(--space-3);
+  background: #fff; /* stempel tampil di atas kertas, juga di tema gelap */
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.annot-stamp:hover { border-color: var(--accent); box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.annot-stamp:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+.annot-stamp-img { max-width: 100%; max-height: 56px; width: auto; height: auto; display: block; }
+.annot-stamp-add {
+  flex-direction: column; gap: 6px; background: transparent; color: var(--text-muted);
+  border-style: dashed; font-size: var(--text-sm);
+}
+.annot-stamp-add:hover { color: var(--accent-text); }
+.annot-stamp-wrap { position: relative; display: flex; }
+.annot-stamp-wrap > .annot-stamp { flex: 1 1 auto; }
+.annot-stamp-tools {
+  position: absolute; top: 4px; right: 4px; display: flex; gap: 2px;
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease);
+}
+.annot-stamp-wrap:hover .annot-stamp-tools, .annot-stamp-wrap:focus-within .annot-stamp-tools { opacity: 1; }
+.annot-stamp-tool { background: var(--bg-raised); box-shadow: var(--shadow-1); }
+
+/* ---------- panel Anotasi ---------- */
+.annot-panel { display: flex; flex-direction: column; min-height: 100%; }
+.annot-panel-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); background: var(--bg-surface); border-bottom: 1px solid var(--border);
+}
+.annot-panel-count { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
+.annot-panel-toolbar { display: flex; align-items: center; gap: 4px; }
+.annot-panel-filter { max-width: 140px; }
+.annot-panel-list { display: flex; flex-direction: column; padding: var(--space-1) var(--space-2) var(--space-3); }
+.annot-panel-page {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-subtle);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.annot-panel-page-count {
+  min-width: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--bg-sunken);
+  text-align: center; font-weight: var(--weight-medium); letter-spacing: 0;
+}
+.annot-panel-item {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  padding: 7px var(--space-2); border-radius: var(--radius-md); cursor: pointer;
+  outline: none;
+}
+.annot-panel-item:hover { background: var(--bg-hover); }
+.annot-panel-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ring); }
+.annot-panel-item.is-selected { background: var(--bg-selected); }
+.annot-panel-icon {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); color: var(--text-muted);
+}
+.annot-panel-icon::after {
+  content: ""; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--dot, transparent); border: 2px solid var(--bg-surface);
+}
+.annot-panel-icon.no-dot::after { display: none; }
+.annot-panel-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.annot-panel-title { display: flex; align-items: center; gap: 4px; font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--text); }
+.annot-panel-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.annot-panel-lock { color: var(--text-subtle); flex: none; }
+.annot-panel-snippet {
+  font-size: var(--text-sm); color: var(--text-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
+}
+.annot-panel-meta { font-size: var(--text-xs); color: var(--text-subtle); }
+.annot-panel-del { flex: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+.annot-panel-item:hover .annot-panel-del, .annot-panel-item:focus-within .annot-panel-del, .annot-panel-item.is-selected .annot-panel-del { opacity: 1; }
+.annot-panel-del:hover { color: var(--danger); background: var(--danger-soft); }
+.annot-panel-empty { flex: 1 1 auto; padding: var(--space-8) var(--space-4); }

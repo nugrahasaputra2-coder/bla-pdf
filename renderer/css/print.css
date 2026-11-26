@@ -1,0 +1,38 @@
+/* Hidden print window (print.html): one .sheet per PDF page, each exactly one sheet of paper.
+   The page image is fitted and centred; when the page orientation differs from the paper orientation
+   it is rotated 90° so it fills the sheet (like "auto-rotate and fit" in other PDF readers). */
+
+@page { margin: 0; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+
+.sheet {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  break-after: page;
+  break-inside: avoid;
+}
+.sheet:last-child { break-after: auto; }
+
+.sheet img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+@media (orientation: portrait) {
+  .sheet.is-landscape img { width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+}
+@media (orientation: landscape) {
+  .sheet.is-portrait img { width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+}

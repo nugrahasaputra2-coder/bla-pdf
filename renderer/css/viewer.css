@@ -1,0 +1,178 @@
+/* Penampil dokumen: area gulir halaman, PageView, host lapisan objek, thumbnail, bookmark, pencarian,
+   widget toolbar/status. Pakai token dari bla-tokens.css. Lapisan pdf.js ada di pdfjs-layers.css. */
+
+/* ---------- kerangka ---------- */
+.view.bla-viewer-view { overflow: hidden; }
+.bla-viewer { position: absolute; inset: 0; }
+.bla-viewer-scroll {
+  position: absolute; inset: 0;
+  overflow-x: auto; overflow-y: scroll;
+  outline: none;
+  overflow-anchor: none;            /* posisi gulir dikelola penampil sendiri */
+}
+.bla-viewer.is-empty .bla-viewer-scroll { display: none; }
+.bla-viewer-empty { display: none; position: absolute; inset: 0; }
+.bla-viewer.is-empty .bla-viewer-empty { display: flex; }
+.bla-pages { position: relative; min-width: 100%; }
+
+/* ---------- halaman ---------- */
+.bla-page {
+  position: absolute; left: 50%; top: 0;
+  background: #fff;
+  box-shadow: var(--shadow-page);
+  overflow: hidden;                 /* memotong area di luar crop */
+  contain: layout paint;
+}
+.bla-page-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.bla-page-canvas { position: absolute; inset: 0; overflow: hidden; }
+.bla-page-canvas canvas { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.bla-page-detail { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.bla-page-marks, .bla-objects { position: absolute; inset: 0; pointer-events: none; }
+.bla-objects > * { pointer-events: none; }
+.bla-objects [data-object-id] { pointer-events: auto; }
+
+/* indikator muat: baru muncul bila render lambat */
+.bla-page.is-mounted:not(.is-rendered):not(.is-error)::after {
+  content: "";
+  position: absolute; left: 50%; top: min(50%, 220px);
+  width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  border: 2px solid rgba(0, 0, 0, 0.12); border-top-color: var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: bla-page-spin 0.8s linear infinite, bla-page-spin-in 0.2s 0.35s forwards;
+}
+@keyframes bla-page-spin { to { transform: rotate(360deg); } }
+@keyframes bla-page-spin-in { to { opacity: 1; } }
+.bla-page-error {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: #7a3b34; background: #fbf3f2; font-size: var(--text-md); text-align: center; padding: 16px;
+}
+.bla-page-error .icon { width: 28px; height: 28px; }
+
+/* ---------- alat aktif: apa yang boleh menerima pointer ---------- */
+.bla-viewer-scroll .textLayer { pointer-events: none; }
+.bla-viewer-scroll.allow-text-select .textLayer { pointer-events: auto; }
+.bla-viewer-scroll:not(.allow-text-select) .textLayer :is(span, br) { user-select: none; cursor: inherit; }
+.bla-viewer-scroll:not(.allow-forms) .annotationLayer section { pointer-events: none; }
+.bla-viewer-scroll.has-tool-cursor,
+.bla-viewer-scroll.has-tool-cursor .bla-page,
+.bla-viewer-scroll.has-tool-cursor .bla-page * { cursor: var(--tool-cursor) !important; }
+.bla-viewer-scroll[data-tool="hand"].is-panning,
+.bla-viewer-scroll[data-tool="hand"].is-panning .bla-page,
+.bla-viewer-scroll[data-tool="hand"].is-panning .bla-page * { cursor: grabbing !important; }
+.bla-viewer-scroll[data-tool="hand"] { user-select: none; }
+
+/* ---------- sorotan hasil pencarian ---------- */
+.bla-mark {
+  position: absolute;
+  background: rgba(255, 196, 0, 0.42);
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+.bla-mark.is-active {
+  background: rgba(255, 120, 0, 0.55);
+  box-shadow: 0 0 0 1.5px rgba(214, 84, 0, 0.9);
+}
+
+/* ---------- widget toolbar ---------- */
+.bla-page-box, .bla-zoom-box { display: flex; align-items: center; gap: 6px; flex: none; }
+.bla-page-box { margin: 0 2px; }
+.toolbar .bla-page-input { width: 44px; min-width: 0; text-align: center; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.bla-page-total { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bla-zoom-box { gap: 0; position: relative; }
+.toolbar .bla-zoom-input { width: 74px; min-width: 0; padding: 0 26px 0 8px; font-variant-numeric: tabular-nums; }
+.toolbar .bla-zoom-menu { position: absolute; right: 2px; top: 2px; width: 22px; height: 24px; border-radius: var(--radius-xs); }
+.toolbar .bla-zoom-menu .icon { width: 14px; height: 14px; }
+
+.bla-status-page, .bla-status-size, .bla-status-zoom { font-variant-numeric: tabular-nums; }
+.bla-status-size, .bla-status-zoom { color: var(--text-subtle); }
+.bla-status-size:empty, .bla-status-zoom:empty, .bla-status-page:empty { display: none; }
+
+/* ---------- panel: umum ---------- */
+.bla-panel-loading { display: flex; align-items: center; gap: 8px; padding: 14px; color: var(--text-muted); }
+.sidebar-body > .empty-state { padding: 28px 18px; }
+
+/* ---------- panel Halaman (thumbnail) ---------- */
+.bla-thumbs { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; outline: none; }
+.bla-thumbs-grid { position: relative; width: 100%; }
+.bla-thumb {
+  position: absolute;
+  width: 144px; height: 200px;
+  padding: 6px 10px 0;
+  display: flex; flex-direction: column; align-items: center;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.bla-thumb-box { height: 168px; width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+.bla-thumb-frame {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-1);
+  overflow: hidden;
+  flex: none;
+}
+.bla-thumb-frame canvas { display: block; width: 100%; height: 100%; }
+.bla-thumb-label {
+  margin-top: 3px; min-width: 24px; padding: 1px 7px;
+  font-size: var(--text-sm); line-height: 16px; text-align: center; color: var(--text-muted);
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+}
+.bla-thumb:hover { background: var(--bg-hover); }
+.bla-thumb.is-selected { background: var(--bg-selected); }
+.bla-thumb.is-selected .bla-thumb-frame { box-shadow: 0 0 0 2px var(--accent), var(--shadow-1); }
+.bla-thumb.is-selected .bla-thumb-label { background: var(--accent); color: var(--text-on-accent); }
+.bla-thumb.is-current:not(.is-selected) .bla-thumb-frame { box-shadow: 0 0 0 2px var(--accent-ring), var(--shadow-1); }
+.bla-thumb.is-current:not(.is-selected) .bla-thumb-label { color: var(--accent-text); font-weight: var(--weight-semibold); }
+.bla-thumbs:focus-visible .bla-thumb.is-selected { outline: 1px solid var(--accent-ring); outline-offset: -1px; }
+.bla-thumbs.is-dragging, .bla-thumbs.is-dragging .bla-thumb { cursor: grabbing; }
+.bla-thumbs.is-dragging .bla-thumb.is-selected { opacity: 0.55; }
+.bla-thumb-drop { position: absolute; background: var(--accent); border-radius: 2px; pointer-events: none; z-index: 2; }
+.bla-thumb-drop.is-horizontal { height: 3px; }
+.bla-thumb-drop.is-vertical { width: 3px; }
+
+/* ---------- panel Bookmark ---------- */
+.bla-outline { padding: 6px 4px 12px; }
+.bla-outline-list { list-style: none; margin: 0; padding: 0; }
+.bla-outline-row { display: flex; align-items: center; min-height: 28px; border-radius: var(--radius-sm); padding-right: 4px; }
+.bla-outline-row:hover { background: var(--bg-hover); }
+.bla-outline-row.is-current { background: var(--bg-selected); }
+.bla-outline-row.is-current .bla-outline-label { color: var(--accent-text); font-weight: var(--weight-medium); }
+.bla-outline-toggle {
+  flex: none; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--text-subtle);
+  display: grid; place-items: center; cursor: pointer; border-radius: var(--radius-xs);
+}
+.bla-outline-toggle:disabled { cursor: default; }
+.bla-outline-toggle:not(:disabled):hover { color: var(--text); background: var(--bg-active); }
+.bla-outline-toggle .icon { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease); }
+.bla-outline-item.is-open > .bla-outline-row .bla-outline-toggle .icon { transform: rotate(90deg); }
+.bla-outline-label {
+  flex: 1 1 auto; min-width: 0; padding: 4px 4px; border: 0; background: none; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.bla-outline-label:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+
+/* ---------- panel Cari ---------- */
+.bla-search { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.bla-search-head { flex: none; padding: 10px 10px 8px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.bla-search-options { display: flex; align-items: center; gap: 2px; }
+.bla-search-options .btn-icon { width: 26px; height: 26px; }
+.bla-search-count { flex: 1 1 auto; min-width: 0; padding: 0 6px; text-align: right; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bla-search-count.is-empty { color: var(--danger); }
+.bla-search-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; }
+.bla-search-item {
+  display: flex; align-items: baseline; gap: 8px; width: 100%;
+  padding: 6px 8px; border: 0; background: none; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-sm);
+}
+.bla-search-item:hover { background: var(--bg-hover); }
+.bla-search-item.is-active { background: var(--bg-selected); }
+.bla-search-page { flex: none; width: 46px; color: var(--text-subtle); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.bla-search-item.is-active .bla-search-page { color: var(--accent-text); }
+.bla-search-snippet { flex: 1 1 auto; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; color: var(--text-muted); }
+.bla-search-snippet mark { background: rgba(255, 196, 0, 0.45); color: var(--text); border-radius: 2px; padding: 0 1px; font-weight: var(--weight-medium); }
+html[data-theme="dark"] .bla-search-snippet mark { background: rgba(255, 190, 60, 0.32); }
+.bla-search-more { padding: 10px 8px; color: var(--text-subtle); font-size: var(--text-sm); }
+.bla-search .empty-state { padding: 28px 18px; }
